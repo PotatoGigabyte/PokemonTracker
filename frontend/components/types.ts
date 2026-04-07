@@ -7,6 +7,8 @@ export interface CardItem {
   purchase_price: number;
   selling_price: number;
   notes_sourcing?: string | null;
+  source_name?: string | null;
+  purchase_date?: string | null;
   projected_profit: number;
   total_current_money: number;
 }
@@ -28,4 +30,20 @@ export interface Dashboard {
     selling_price: number;
     projected_profit: number;
   }>;
+  source_performance: Array<{
+    source: string;
+    invested: number;
+    projected_profit: number;
+    roi_percent: number;
+    count: number;
+  }>;
+  net_position_series: Array<{ date: string; net_position: number }>;
+}
+
+export interface PricePoint {
+  id: number;
+  card_item_id: number;
+  price: number;
+  source: string;
+  captured_at: string;
 }

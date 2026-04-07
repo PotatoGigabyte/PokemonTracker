@@ -6,10 +6,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
-    environment:
-      - DATABASE_URL=sqlite:///./pokemon_tracker.db
-      - JUSTTCG_API_BASE=${JUSTTCG_API_BASE:-https://api.justtcg.com}
-      - JUSTTCG_API_KEY=${JUSTTCG_API_KEY:-}
+    env_file:
+      - ./backend/.env.example
 
   frontend:
     build:

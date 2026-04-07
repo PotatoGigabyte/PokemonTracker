@@ -1,5 +1,5 @@
-from datetime import datetime
-from pydantic import BaseModel, Field
+from datetime import date, datetime
+from pydantic import BaseModel, Field, ConfigDict
 from .models import CardStatus
 
 
@@ -9,6 +9,8 @@ class CardBase(BaseModel):
     purchase_price: float = Field(ge=0)
     selling_price: float = Field(ge=0)
     notes_sourcing: str | None = None
+    source_name: str | None = Field(default=None, max_length=80)
+    purchase_date: date | None = None
 
 
 class CardCreate(CardBase):
@@ -21,6 +23,8 @@ class CardUpdate(BaseModel):
     purchase_price: float | None = Field(default=None, ge=0)
     selling_price: float | None = Field(default=None, ge=0)
     notes_sourcing: str | None = None
+    source_name: str | None = Field(default=None, max_length=80)
+    purchase_date: date | None = None
 
 
 class CardResponse(CardBase):
@@ -30,8 +34,17 @@ class CardResponse(CardBase):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PricePoint(BaseModel):
+    id: int
+    card_item_id: int
+    price: float
+    source: str
+    captured_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PortfolioSummary(BaseModel):
@@ -56,7 +69,32 @@ class Mover(BaseModel):
     projected_profit: float
 
 
+class SourcePerformance(BaseModel):
+    source: str
+    invested: float
+    projected_profit: float
+    roi_percent: float
+    count: int
+
+
+class NetPoint(BaseModel):
+    date: str
+    net_position: float
+
+
 class DashboardResponse(BaseModel):
     summary: PortfolioSummary
     status_breakdown: list[StatusBreakdown]
     biggest_movers: list[Mover]
+    source_performance: list[SourcePerformance]
+    net_position_series: list[NetPoint]
+
+
+class BulkRefreshResult(BaseModel):
+    refreshed: int
+    failed: int
+
+
+class ImportResult(BaseModel):
+    imported: int
+    skipped: int
